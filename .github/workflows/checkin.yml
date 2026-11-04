@@ -6,6 +6,8 @@ on:
   schedule:
     # UTC 00:05 ≈ 北京 08:05
     - cron: "5 0 * * *"
+    # 北京 10:17、16:17、22:17 补跑；已签到时直接退出。
+    - cron: "17 2,8,14 * * *"
 
 permissions:
   contents: read

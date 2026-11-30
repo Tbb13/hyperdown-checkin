@@ -29,10 +29,35 @@ jobs:
         env:
           HYPERDOWN_EMAIL: ${{ secrets.HYPERDOWN_EMAIL }}
           HYPERDOWN_PASSWORD: ${{ secrets.HYPERDOWN_PASSWORD }}
+          HYPERDOWN_EMAIL_2: ${{ secrets.HYPERDOWN_EMAIL_2 }}
+          HYPERDOWN_PASSWORD_2: ${{ secrets.HYPERDOWN_PASSWORD_2 }}
         run: |
           set -euo pipefail
-          if [ -z "${HYPERDOWN_EMAIL:-}" ] || [ -z "${HYPERDOWN_PASSWORD:-}" ]; then
-            echo "::error::缺少 Secrets：请配置 HYPERDOWN_EMAIL 与 HYPERDOWN_PASSWORD"
-            exit 1
-          fi
-          python checkin.py
+          overall_rc=0
+
+          run_account() {
+            local label="$1"
+            local email="$2"
+            local password="$3"
+            echo "========== [${label}] =========="
+            if [ -z "${email:-}" ] || [ -z "${password:-}" ]; then
+              echo "::error::[${label}] 缺少对应 Secrets（邮箱或密码为空）"
+              overall_rc=1
+              return 0
+            fi
+            rm -f tokens.json
+            local rc=0
+            HYPERDOWN_EMAIL="$email" HYPERDOWN_PASSWORD="$password" python checkin.py || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "[${label}] exit=0"
+            else
+              echo "::error::[${label}] 签到失败 (exit=${rc})"
+              overall_rc=1
+            fi
+          }
+
+          run_account "account-1" "${HYPERDOWN_EMAIL:-}" "${HYPERDOWN_PASSWORD:-}"
+          run_account "account-2" "${HYPERDOWN_EMAIL_2:-}" "${HYPERDOWN_PASSWORD_2:-}"
+
+          rm -f tokens.json
+          exit "$overall_rc"

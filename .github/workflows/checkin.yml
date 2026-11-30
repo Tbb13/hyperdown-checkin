@@ -31,6 +31,8 @@ jobs:
           HYPERDOWN_PASSWORD: ${{ secrets.HYPERDOWN_PASSWORD }}
           HYPERDOWN_EMAIL_2: ${{ secrets.HYPERDOWN_EMAIL_2 }}
           HYPERDOWN_PASSWORD_2: ${{ secrets.HYPERDOWN_PASSWORD_2 }}
+          HYPERDOWN_EMAIL_3: ${{ secrets.HYPERDOWN_EMAIL_3 }}
+          HYPERDOWN_PASSWORD_3: ${{ secrets.HYPERDOWN_PASSWORD_3 }}
         run: |
           set -euo pipefail
           overall_rc=0
@@ -58,6 +60,7 @@ jobs:
 
           run_account "account-1" "${HYPERDOWN_EMAIL:-}" "${HYPERDOWN_PASSWORD:-}"
           run_account "account-2" "${HYPERDOWN_EMAIL_2:-}" "${HYPERDOWN_PASSWORD_2:-}"
+          run_account "account-3" "${HYPERDOWN_EMAIL_3:-}" "${HYPERDOWN_PASSWORD_3:-}"
 
           rm -f tokens.json
           exit "$overall_rc"
